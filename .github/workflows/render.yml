@@ -15,7 +15,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install system libs + ffmpeg
         run: |
@@ -27,38 +27,42 @@ jobs:
 
       - name: Patch scripts untuk SwiftShader CI
         run: |
-          node -e '
-          const fs = require("fs");
+          node <<'NODE'
+          const fs = require('fs');
 
-          let s = fs.readFileSync("tools/setup.mjs","utf8");
-          s = s.replace(/\/swiftshader|llvmpipe|software\/i\.test\(gpu\)[^\n]*process\.exit\(1\);/,
-            "console.log(\"CI SwiftShader ok:\", gpu);");
-          s = s.replace(/`--use-angle=\$\{angle\}`,\s*`--use-gl=angle`,/,
-            "\"--use-angle=swiftshader\", \"--enable-unsafe-swiftshader\", \"--use-gl=angle\", \"--no-sandbox\", \"--disable-dev-shm-usage\",");
-          fs.writeFileSync("tools/setup.mjs", s);
+          let s = fs.readFileSync('tools/setup.mjs', 'utf8');
+          s = s.replace(
+            /`--use-angle=\$\{angle\}`,\s*'--use-gl=angle',\s*'--enable-gpu',/,
+            `'--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--use-gl=angle', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage',`
+          );
+          s = s.replace(/^if \(\/swiftshader.*$/m, 'console.log("CI SwiftShader ok:", gpu);');
+          fs.writeFileSync('tools/setup.mjs', s);
 
-          let r = fs.readFileSync("tools/render.mjs","utf8");
-          r = r.replace(/process\.exit\(2\)/g, "void 0");
-          r = r.replace(/const FLAGS = \[[\s\S]*?\];/,
-            `const FLAGS = [
-              "--use-angle=swiftshader",
-              "--enable-unsafe-swiftshader",
-              "--use-gl=angle",
-              "--no-sandbox",
-              "--disable-dev-shm-usage",
-              "--no-first-run",
-              "--no-default-browser-check",
-              "--disable-background-timer-throttling",
-              "--disable-renderer-backgrounding",
-              "--disable-backgrounding-occluded-windows",
-              "--disable-features=CalculateNativeWinOcclusion",
-              "--disable-extensions",
-              "--mute-audio",
-              "--window-size=1080,1920"
-            ];`);
-          fs.writeFileSync("tools/render.mjs", r);
-          console.log("Patch CI selesai");
-          '
+          let r = fs.readFileSync('tools/render.mjs', 'utf8');
+          r = r.replace(/if \(\/swiftshader[^\n]*process\.exit\(2\);\s*\}/g, '/* swiftshader allowed */');
+          r = r.replace(/const FLAGS = \[[\s\S]*?\];/, `const FLAGS = [
+            "--use-angle=swiftshader",
+            "--enable-unsafe-swiftshader",
+            "--use-gl=angle",
+            "--disable-gpu",
+            "--no-sandbox",
+            "--disable-dev-shm-usage",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--disable-background-timer-throttling",
+            "--disable-renderer-backgrounding",
+            "--disable-backgrounding-occluded-windows",
+            "--disable-features=CalculateNativeWinOcclusion",
+            "--disable-extensions",
+            "--mute-audio",
+            "--window-size=1080,1920"
+          ];`);
+          fs.writeFileSync('tools/render.mjs', r);
+          console.log('Patch CI selesai');
+          NODE
+
+          node --check tools/setup.mjs
+          node --check tools/render.mjs
 
       - name: Setup Chrome headless
         run: node tools/setup.mjs
@@ -73,6 +77,7 @@ jobs:
           name: hasil-render
           path: |
             out/
+            videos/ideo-final/out/
             videos/ideo-final/*.mp4
             videos/ideo-final/**/*.mp4
           if-no-files-found: warn
