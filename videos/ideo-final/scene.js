@@ -12,6 +12,8 @@ import WORDS from './words.js';
 
 const CAST = {
   budi: { id: 'budi', body: '#2563eb', pattern: ['collar', 'tie'], tie: PALETTE.ink, hair: 'part', turn: 0.35 },
+  exec1: { id: 'exec1', body: '#475569', pattern: ['collar', 'tie'], tie: '#b91c1c', hair: 'part', turn: 0.3 },
+  exec2: { id: 'exec2', body: '#334155', pattern: ['collar', 'tie'], tie: '#1d4ed8', hair: 'part', turn: 0.3 },
 };
 
 const K = (pos, look, fov = 65) => ({ pos, look, fov });
@@ -81,6 +83,7 @@ const SHOTS = onWords(WORDS, [
     const e1 = card(w, 'exec1', [-0.7, 0, -1.15], { pose: 'stunned', expr: 'stunned', name: 'exec-a' });
     const e2 = card(w, 'exec2', [0.45, 0, -1.3], { pose: 'raise', expr: 'shout', name: 'exec-b' });
     e1.motion.rock = 0.06; e1.motion.rockHz = 3; e2.motion.rock = 0.05; e2.motion.rockHz = 2.6;
+  const c = card(w, 'budi', [0, 0, 0.2], { pose: 'hold', expr: 'surprised' });
     e2.swaps([{ t: at(141)(s), pose: 'stunned', expr: 'stunned' }]);
     camera(w, frameShot([e1, e2, c], { size: 'full', yaw: 0.15, x: 0.5 }), frameShot([e1, e2, c], { size: 'medium', yaw: -0.15, x: 0.5 }), { tm: at(141)(s) - 0.3, dur: 0.9, seed: 15 });
     return w; } },
