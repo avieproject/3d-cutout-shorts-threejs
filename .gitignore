@@ -1,0 +1,5 @@
+node_modules/
+.chrome/
+out/
+*.log
+.DS_Store
